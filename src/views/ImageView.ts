@@ -1,5 +1,6 @@
 
 import { View } from './View.js'
+import { log } from '../functions/logging.js'
 
 export class ImageView extends View {
 	

@@ -3,7 +3,6 @@ import { Creator } from '../creators/Creator.js'
 import { PolygonalLine } from '../vmobjects/PolygonalLine.js'
 import { vertex, vertexSubtract } from '@bhbr/affr2'
 import { Color } from '../views/Color.js'
-import { ScreenEventHandler } from '../mobjects/screen_events.js'
 import { Transform } from '@bhbr/affr2'
 import { log } from  '../functions/logging.js'
 import { Board } from '../boards/Board.js'
@@ -17,7 +16,7 @@ export class Freehand extends Creator {
 	
 	defaults(): object {
 		return {
-			screenEventHandler: ScreenEventHandler.Below,
+			eventHandler: 'below',
 			line: new PolygonalLine({
 				closed: false
 			}),

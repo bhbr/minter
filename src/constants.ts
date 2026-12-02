@@ -26,3 +26,13 @@ export const COLOR_PALETTE: object = {
 	'indigo': Color.indigo(),
 	'purple': Color.purple()
 }
+
+export const isTouchDevice: boolean = (window.navigator.maxTouchPoints > 0)
+export const separateSidebar: boolean = (document.querySelector('#paper_id') === null || document.querySelector('#sidebar_id') === null)
+
+let w = window as any
+if (!isTouchDevice) {
+	w.emulatedPointer =  'pen' // is a ScreenEventPointer = 'mouse' | 'finger' | 'pen'
+} else {
+	w.emulatedPointer = null
+}

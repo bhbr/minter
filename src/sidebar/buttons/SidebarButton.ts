@@ -2,12 +2,13 @@
 import { Circle } from '../../shapes/Circle.js'
 import { Color } from '../../views/Color.js'
 import { vertex, vertexTranslatedBy, vertexSubtract, vertexMultiply, Transform } from '@bhbr/affr2'
-import { ScreenEventHandler } from '../../mobjects/screen_events.js'
 import { buttonCenter, BUTTON_RADIUS, BUTTON_SCALE_FACTOR, OPTION_SPACING } from './button_geometry.js'
 import { MAX_TAP_DELAY } from '../../constants.js'
 import { TextLabel } from '../../ui/TextLabel.js'
 import { Paper } from '../../paper/Paper.js'
-import { eventVertex, ScreenEvent, separateSidebar } from '../../mobjects/screen_events.js'
+import { screenEventVertex } from '../../events/screen_events/functions.js'
+import { ScreenEvent } from '../../events/screen_events/types.js'
+import { separateSidebar, isTouchDevice } from '../../constants.js'
 import { log } from '../../functions/logging.js'
 import { ImageView } from '../../views/ImageView.js'
 import { Sidebar } from '../../sidebar/Sidebar.js'
@@ -15,7 +16,6 @@ import { SidebarButtonView } from './SidebarButtonView.js'
 import { SIDEBAR_WIDTH } from '../../constants.js'
 import { Polygon } from '../../vmobjects/Polygon.js'
 import { Pill } from '../../shapes/Pill.js'
-import { isTouchDevice } from '../../mobjects/screen_events.js'
 
 interface Window { webkit?: any }
 
@@ -84,7 +84,7 @@ export class SidebarButton extends Pill {
 			deselectMessages: [],
 
 			strokeWidth: 0,
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			locationIndex: 0,
 			radius: BUTTON_RADIUS,
 			width: 2 * BUTTON_RADIUS,
@@ -213,7 +213,7 @@ export class SidebarButton extends Pill {
 		for (let i = 1; i < this.nbOptions(); i++) {
 			let iconName = this.imageNameForIndex(i).replaceAll(' ', '_')
 			let icon = new ImageView({
-				imageLocation: `.${this.iconLocation}/${iconName}.png`,
+				imageLocation: `${this.iconLocation}/${iconName}.png`,
 				frameWidth: this.iconSize,
 				frameHeight: this.iconSize,
 				anchor: [this.icons[0].anchor[0] + i * this.optionSpacing, this.icons[0].anchor[1]]
@@ -303,7 +303,7 @@ export class SidebarButton extends Pill {
 		let t: MouseEvent | Touch = null
 		if (e instanceof MouseEvent) { t = e }
 		else { t = e.changedTouches[0] }
-		let p: vertex = this.sensor.localEventVertex(e)
+		let p: vertex = this.screenSensor.localEventVertex(e)
 		var dx: number = p[0] - this.baseRadius + this.sidebar.frameWidth
 		dx = Math.min(Math.max(dx, 0), this.optionSpacing * (this.selectMessages.length - 1))
 		return dx

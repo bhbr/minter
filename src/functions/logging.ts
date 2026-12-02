@@ -1,5 +1,5 @@
 
-import { isTouchDevice, separateSidebar } from '../mobjects/screen_events.js'
+import { isTouchDevice, separateSidebar } from '../constants.js'
 import { SHOW_HTML_CONSOLE } from '../constants.js'
 
 let debugging = true

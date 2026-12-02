@@ -2,7 +2,7 @@
 import { SimpleButton } from './SimpleButton.js'
 import { Playable } from './Playable.js'
 import { Color } from '../views/Color.js'
-import { ScreenEvent, ScreenEventHandler } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 import { log } from '../functions/logging.js'
 
 export class PlayButton extends SimpleButton {
@@ -11,7 +11,7 @@ export class PlayButton extends SimpleButton {
 
 	defaults(): object {
 		return {
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			mobject: null,
 			text: 'play',
 			frameWidth: 40,

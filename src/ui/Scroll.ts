@@ -1,6 +1,6 @@
 
 import { Mobject } from '../mobjects/Mobject.js'
-import { ScreenEvent } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 import { prettyPrint } from '../functions/various.js'
 import { log } from '../functions/logging.js'
 

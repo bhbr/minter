@@ -2,7 +2,7 @@
 import { TextLabel } from './TextLabel.js'
 import { MGroup } from '../mobjects/MGroup.js'
 import { Square } from '../shapes/Square.js'
-import { ScreenEventHandler, ScreenEvent } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 import { log } from '../functions/logging.js'
 
 export class Checkbox extends MGroup {
@@ -15,7 +15,7 @@ export class Checkbox extends MGroup {
 	defaults(): object {
 		return {
 			state: true,
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			frameWidth: 100,
 			frameHeight: 20,
 			boxBorder: new Square({

@@ -5,7 +5,6 @@ import { Mobject } from '../mobjects/Mobject.js'
 import { Board } from '../boards/Board.js'
 import { LinkBullet } from './LinkBullet.js'
 import { LINK_LINE_WIDTH } from './constants.js'
-import { ScreenEventHandler } from '../mobjects/screen_events.js'
 import { LinkHook } from './LinkHook.js'
 import { Color } from '../views/Color.js'
 
@@ -38,7 +37,7 @@ linkable mobjects
 				strokeWidth: LINK_LINE_WIDTH + 4,
 				strokeColor: Color.black()
 			}),
-			screenEventHandler: ScreenEventHandler.Parent
+			eventHandler: 'parent'
 		}
 	}
 

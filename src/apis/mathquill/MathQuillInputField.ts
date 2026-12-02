@@ -1,6 +1,7 @@
 
 import { Rectangle } from '../../shapes/Rectangle.js'
-import { ScreenEventHandler, ScreenEvent, isTouchDevice } from '../../mobjects/screen_events.js'
+import { ScreenEvent } from '../../events/screen_events/types.js'
+import { isTouchDevice } from '../../constants.js'
 import { getPaper } from '../../paper/getPaper.js'
 import { getSidebar } from '../../sidebar/getSidebar.js'
 import { log } from '../../functions/logging.js'
@@ -22,7 +23,7 @@ export class MathQuillInputField extends Mobject {
 		return {
 			frameWidth: 100,
 			frameHeight: 50,
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			MQ: null,
 			mathField: null,
 			mathFieldLoadingID: null,
@@ -135,16 +136,16 @@ export class MathQuillInputField extends Mobject {
 		super.focus()
 		this.mathField.focus()
 		this.activateKeyboard()
-		getPaper().sensor.savedOnPointerUp = getPaper().sensor.onPointerUp
-		getPaper().sensor.onPointerUp = this.blur.bind(this)
+		//getPaper().screenSensor.savedOnPointerUp = getPaper().screenSensor.onPointerUp
+		//getPaper().screenSensor.onPointerUp = this.blur.bind(this)
 	}
 
 	blur() {
 		super.blur()
 		this.mathField.blur()
 		this.deactivateKeyboard()
-		getPaper().sensor.onPointerUp = getPaper().sensor.savedOnPointerUp
-		getPaper().sensor.savedOnPointerUp = function(e: ScreenEvent) { }
+		//getPaper().screenSensor.onPointerUp = getPaper().screenSensor.savedOnPointerUp
+		//getPaper().screenSensor.savedOnPointerUp = function(e: ScreenEvent) { }
 	}
 
 	updateLayout() {

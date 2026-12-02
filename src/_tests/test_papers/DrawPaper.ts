@@ -2,10 +2,16 @@
 import { Paper } from '../../paper/Paper.js'
 import { log } from '../../functions/logging.js'
 
+
 export class DrawPaper extends Paper {
 
 
 	loadContent() {
+
+		let b = 
+
+		this.setInternalDragging(true)
+
 		let e1 = new MouseEvent('mousedown', {
 			clientX: 300,
 			clientY: 200

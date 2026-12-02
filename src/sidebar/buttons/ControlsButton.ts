@@ -7,6 +7,7 @@ export class ControlsButton extends ToggleButton {
 	defaults(): object {
 		return {
 			messageKey: 'show controls',
+			iconLocation: '../../minter/assets',
 			iconSize: 30,
 			bigLabelFontSize: 12
 		}

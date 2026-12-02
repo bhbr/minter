@@ -3,7 +3,7 @@ import { Circle } from '../shapes/Circle.js'
 import { TextLabel } from './TextLabel.js'
 import { RadioButtonList } from './RadioButtonList.js'
 import { Color } from '../views/Color.js'
-import { ScreenEvent, ScreenEventHandler } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 
 export class RadioButton extends Circle {
 
@@ -25,7 +25,7 @@ export class RadioButton extends Circle {
 				text: 'bla',
 				horizontalAlign: 'left'
 			}),
-			screenEventHandler: ScreenEventHandler.Self
+			eventHandler: 'self'
 		}
 	}
 

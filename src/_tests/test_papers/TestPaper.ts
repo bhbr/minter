@@ -7,4 +7,4 @@ import { GeoGebraPaper } from './GeoGebraPaper.js'
 import { VMobjectPaper } from './VMobjectPaper.js'
 import { TextLabelPaper } from './TextLabelPaper.js'
 
-export class TestPaper extends TextLabelPaper { }
+export class TestPaper extends DrawPaper { }

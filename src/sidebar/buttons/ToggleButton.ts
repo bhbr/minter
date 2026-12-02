@@ -3,7 +3,7 @@ import { SidebarButton } from './SidebarButton.js'
 import { BUTTON_SCALE_FACTOR } from './button_geometry.js'
 import { log, htmlLog } from '../../functions/logging.js'
 import { Color } from '../../views/Color.js'
-import { ScreenEvent } from '../../mobjects/screen_events.js'
+import { ScreenEvent } from '../../events/screen_events/types.js'
 
 export class ToggleButton extends SidebarButton {
 

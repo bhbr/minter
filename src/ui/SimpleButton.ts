@@ -3,7 +3,7 @@ import { Mobject } from '../mobjects/Mobject.js'
 import { TextLabel } from './TextLabel.js'
 import { RoundedRectangle } from '../shapes/RoundedRectangle.js'
 import { Color } from '../views/Color.js'
-import { ScreenEvent, ScreenEventHandler } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 import { log } from '../functions/logging.js'
 
 export class SimpleButton extends RoundedRectangle {
@@ -21,7 +21,7 @@ export class SimpleButton extends RoundedRectangle {
 			fillColor: Color.gray(0.3),
 			strokeColor: Color.gray(0.4),
 			strokeWidth: 1.0,
-			screenEventHandler: ScreenEventHandler.Self
+			eventHandler: 'self'
 		}
 	}
 

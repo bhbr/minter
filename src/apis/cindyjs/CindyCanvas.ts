@@ -1,5 +1,4 @@
 
-import { ScreenEventHandler } from '../../mobjects/screen_events.js'
 import { vertex } from '@bhbr/affr2'
 import { Mobject } from '../../mobjects/Mobject.js'
 import { Linkable } from '../../linkables/Linkable.js'
@@ -36,7 +35,7 @@ export class CindyCanvas extends Linkable implements Playable {
 
 			id: `Cindy-${Date.now()}`,
 
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			playedOnce: false,
 			playState: 'stop',
 			drawBorder: true,
@@ -68,7 +67,7 @@ export class CindyCanvas extends Linkable implements Playable {
 			height: this.view.frame.height
 		})
 		this.innerCanvas.update({
-			screenEventHandler: ScreenEventHandler.Auto
+			eventHandler: 'auto'
 		})
 		this.innerCanvas.view.div.style['pointer-events'] = 'auto'
 		
@@ -78,7 +77,7 @@ export class CindyCanvas extends Linkable implements Playable {
 		this.outerFrame.update({
 			width: this.view.frame.width,
 			height: this.view.frame.height,
-			screenEventHandler: ScreenEventHandler.Parent
+			eventHandler: 'parent'
 		})
 		this.add(this.outerFrame)
 
@@ -149,7 +148,7 @@ export class CindyCanvas extends Linkable implements Playable {
 		this.core.play()
 		this.playState = 'play'
 		this.outerFrame.update({
-			screenEventHandler: ScreenEventHandler.Below
+			eventHandler: 'below'
 		})
 	}
 
@@ -157,7 +156,7 @@ export class CindyCanvas extends Linkable implements Playable {
 		this.core.pause()
 		this.playState = 'pause'
 		this.outerFrame.update({
-			screenEventHandler: ScreenEventHandler.Parent
+			eventHandler: 'parent'
 		})
 	}
 
@@ -173,7 +172,7 @@ export class CindyCanvas extends Linkable implements Playable {
 		this.core.stop()
 		this.playState = 'stop'
 		this.outerFrame.update({
-			screenEventHandler: ScreenEventHandler.Self
+			eventHandler: 'self'
 		})
 	}
 
@@ -183,11 +182,11 @@ export class CindyCanvas extends Linkable implements Playable {
 		super.setDragging(flag)
 		if (flag) {
 			this.outerFrame.update({
-				screenEventHandler: ScreenEventHandler.Parent
+				eventHandler: 'parent'
 			})
 		} else {
 			this.outerFrame.update({
-				screenEventHandler: ScreenEventHandler.Below
+				eventHandler: 'parent'
 			})
 		}
 	}

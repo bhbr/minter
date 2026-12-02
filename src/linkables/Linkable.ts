@@ -2,7 +2,7 @@
 import { Board } from '../boards/Board.js'
 import { Mobject } from '../mobjects/Mobject.js'
 import { MGroup } from '../mobjects/MGroup.js'
-import { ScreenEvent, ScreenEventHandler } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 import { IOList } from './IOList.js'
 import { InputList } from './InputList.js'
 import { OutputList } from './OutputList.js'
@@ -41,7 +41,7 @@ which can be linked to such-exposed variables of other mobjects.
 			inputProperties: [],
 			outputProperties: [],
 			linksEditable: false,
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			controls: new MGroup()
 		}
 	}

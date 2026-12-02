@@ -13,7 +13,6 @@ import { LinkHook } from '../linkables/LinkHook.js'
 //import { EditableLinkHook } from './EditableLinkHook'
 import { Color } from '../views/Color.js'
 import { Creator } from '../creators/Creator.js'
-import { ScreenEventDevice, screenEventDevice, screenEventDeviceAsString, ScreenEventHandler, ScreenEvent, eventVertex, isTouchDevice, separateSidebar } from '../mobjects/screen_events.js'
 import { Mobject } from '../mobjects/Mobject.js'
 import { convertArrayToString } from '@bhbr/betray'
 import { getPaper } from '../paper/getPaper.js'
@@ -28,6 +27,9 @@ import { View } from '../views/View.js'
 import { IOList } from '../linkables/IOList.js'
 import { TextLabel } from '../ui/TextLabel.js'
 import { Dependency } from '../mobjects/Dependency.js'
+import { isTouchDevice, separateSidebar } from '../constants.js'
+import { ScreenEvent, ScreenEventPointer } from '../events/screen_events/types.js'
+import { screenEventPointer } from '../events/screen_events/functions.js'
 
 declare var paper: Paper
 
@@ -57,7 +59,7 @@ The content children can also be dragged and panned.
 			background: new RoundedRectangle({
 				anchor: vertexOrigin(),
 				cornerRadius: 15,
-				screenEventHandler: ScreenEventHandler.Parent,
+				eventHandler: 'parent',
 				fillColor: (isTouchDevice && separateSidebar) ? Color.clear() : Color.black(),
 				fillOpacity: 1.0,
 				strokeColor: Color.gray(0.2),
@@ -65,7 +67,7 @@ The content children can also be dragged and panned.
 				drawShadow: true
 			}),
 			expandedPadding: 20,
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			expanded: false,
 			compactWidth: 400, // defined below in the section 'expand and contract'
 			compactHeight: 300, // idem
@@ -202,6 +204,10 @@ The content children can also be dragged and panned.
 		})
 		this.add(this.helpTextLabel)
 		this.helpTextLabel.view.hide()
+		
+		this.setupPanningMethods()
+		this.setupErasingMethods()
+		this.setupLinkingMethods()
 	}
 
 	update(args: object = {}, redraw: boolean = true) {
@@ -219,6 +225,58 @@ The content children can also be dragged and panned.
 			frameHeight: this.view.frame.height
 		})
 		if  (redraw) { this.view.redraw() }
+	}
+
+
+	setupPanningMethods() {
+		this.screenSensor.eventMethods['pan'] = {
+			onPointerDown: this.startPanning.bind(this),
+			onPointerMove: this.panning.bind(this),
+			onPointerUp: this.endPanning.bind(this),
+			onTouchDown: this.startPanning.bind(this),
+			onTouchMove: this.panning.bind(this),
+			onTouchUp: this.endPanning.bind(this),
+			onPenDown: this.startPanning.bind(this),
+			onPenMove: this.panning.bind(this),
+			onPenUp: this.endPanning.bind(this),
+			onMouseDown: this.startPanning.bind(this),
+			onMouseMove: this.panning.bind(this),
+			onMouseUp: this.endPanning.bind(this)
+		}
+	}
+
+	setupErasingMethods() {
+		this.screenSensor.eventMethods['erase'] = {
+			onPointerDown: this.startErasing.bind(this),
+			onPointerMove: this.erasing.bind(this),
+			onPointerUp: this.endErasing.bind(this),
+			onTouchDown: this.startErasing.bind(this),
+			onTouchMove: this.erasing.bind(this),
+			onTouchUp: this.endErasing.bind(this),
+			onPenDown: this.startErasing.bind(this),
+			onPenMove: this.erasing.bind(this),
+			onPenUp: this.endErasing.bind(this),
+			onMouseDown: this.startErasing.bind(this),
+			onMouseMove: this.erasing.bind(this),
+			onMouseUp: this.endErasing.bind(this)
+		}
+	}
+
+	setupLinkingMethods() {
+		this.screenSensor.eventMethods['link'] = {
+			onPointerDown: this.startLinking.bind(this),
+			onPointerMove: this.linking.bind(this),
+			onPointerUp: this.endLinking.bind(this),
+			onTouchDown: this.startLinking.bind(this),
+			onTouchMove: this.linking.bind(this),
+			onTouchUp: this.endLinking.bind(this),
+			onPenDown: this.startLinking.bind(this),
+			onPenMove: this.linking.bind(this),
+			onPenUp: this.endLinking.bind(this),
+			onMouseDown: this.startLinking.bind(this),
+			onMouseMove: this.linking.bind(this),
+			onMouseUp: this.endLinking.bind(this)
+		}
 	}
 
 	//////////////////////////////////////////////////////////
@@ -346,7 +404,7 @@ The content children can also be dragged and panned.
 
 	disableContent() {
 		for (let mob of this.contentChildren) {
-			if (mob.sensor.screenEventHandler == ScreenEventHandler.Self) {
+			if (mob.screenSensor.eventHandler == 'self') {
 				mob.disable()
 			}
 		}
@@ -354,7 +412,7 @@ The content children can also be dragged and panned.
 
 	enableContent() {
 		for (let mob of this.contentChildren) {
-			if (mob.sensor.savedScreenEventHandler == ScreenEventHandler.Self) {
+			if (mob.screenSensor.savedEventHandler == 'self') {
 				mob.enable()
 			}
 		}
@@ -386,7 +444,7 @@ The content children can also be dragged and panned.
 	creator?: Creator
 	creationStroke: vertexArray
 	creationMode: string
-	creationTool: ScreenEventDevice | null
+	creationTool: ScreenEventPointer | null
 	helpTextLabel: TextLabel
 	helpTexts: object
 
@@ -548,31 +606,15 @@ The content children can also be dragged and panned.
 
 	setEraser(erasing: boolean) {
 		if (erasing && this.creationMode !== 'erase') {
-			this.sensor.setMouseMethodsTo(
-				this.startErasing.bind(this),
-				this.erasing.bind(this),
-				this.endErasing.bind(this)
-			)
-			this.sensor.setPenMethodsTo(
-				this.startErasing.bind(this),
-				this.erasing.bind(this),
-				this.endErasing.bind(this)
-			)
-			this.sensor.setTouchMethodsTo(
-				this.startErasing.bind(this),
-				this.erasing.bind(this),
-				this.endErasing.bind(this)
-			)
-			this.sensor.onMouseClick = this.onTap.bind(this)
-			this.sensor.onPenTap = this.onTap.bind(this)
-			this.sensor.onTouchTap = this.onTap.bind(this)
+			this.screenSensor.setMode('erase')
+			//this.screenSensor.onMouseClick = this.onTap.bind(this)
+			//this.screenSensor.onPenTap = this.onTap.bind(this)
+			//this.screenSensor.onTouchTap = this.onTap.bind(this)
 			this.update({
 				creationMode: 'erase'
 			})
 		} else if (!erasing && this.creationMode == 'erase') {
-			this.sensor.restoreMouseMethods()
-			this.sensor.restorePenMethods()
-			this.sensor.restoreTouchMethods()
+			this.screenSensor.resetMode()
 			this.handleMessage('create', 'draw')
 		}
 	}
@@ -630,7 +672,7 @@ The content children can also be dragged and panned.
 	}
 
 	erasing(e: ScreenEvent) {
-		let mob = this.firstContentChildContaining(this.sensor.localEventVertex(e))
+		let mob = this.firstContentChildContaining(this.screenSensor.localEventVertex(e))
 		if (mob) {
 			this.removeFromContent(mob)
 			let linksToBeRemoved: Array<Mobject> = []
@@ -689,7 +731,7 @@ The content children can also be dragged and panned.
 	createCreator(type: string): Creator {
 		switch (type) {
 			case 'draw':
-				if (this.creationTool == ScreenEventDevice.Finger) {
+				if (this.creationTool == 'finger') {
 					return new Creator()
 				}
 				let fh = new Freehand({
@@ -723,9 +765,9 @@ The content children can also be dragged and panned.
 			this.messageSidebar({ 'buttonUp': 'erase' })
 			this.setEraser(false)
 			this.update({ creationMode: 'draw' })
-			this.sensor.onMouseClick = this.sensor.savedOnMouseClick
-			this.sensor.onPenTap = this.sensor.savedOnPenTap
-			this.sensor.onTouchTap = this.sensor.savedOnTouchTap
+			//this.screenSensor.onMouseClick = this.screenSensor.savedOnMouseClick
+			//this.screenSensor.onPenTap = this.screenSensor.savedOnPenTap
+			//this.screenSensor.onTouchTap = this.screenSensor.savedOnTouchTap
 		}
 	}
 
@@ -748,12 +790,11 @@ The content children can also be dragged and panned.
 	}
 
 	startCreating(e: ScreenEvent) {
-		log('start creating')
-		this.creationTool = screenEventDevice(e)
-		if (this.creationTool == ScreenEventDevice.Finger && this.creationMode == 'draw') {
+		this.creationTool = screenEventPointer(e)
+		if (this.creationTool == 'finger' && this.creationMode == 'draw') {
 			return
 		}
-		this.creationStroke.push(this.sensor.localEventVertex(e))
+		this.creationStroke.push(this.screenSensor.localEventVertex(e))
 		this.creator = this.createCreator(this.creationMode)
 		this.add(this.creator)
 	}
@@ -765,14 +806,13 @@ The content children can also be dragged and panned.
 	}
 
 	creating(e: ScreenEvent) {
-		log('creating')
 		if (this.creator === null) {
 			return
 		}
-		if (this.creationTool == ScreenEventDevice.Finger && this.creationMode == 'draw') {
+		if (this.creationTool == 'finger' && this.creationMode == 'draw') {
 			return
 		}
-		let v: vertex = this.sensor.localEventVertex(e)
+		let v: vertex = this.screenSensor.localEventVertex(e)
 		this.creationStroke.push(v)
 		this.creator.updateFromTip(v)
 	}
@@ -783,7 +823,6 @@ The content children can also be dragged and panned.
 	}
 
 	endCreating(e: ScreenEvent) {
-		log('end creating')
 		this.creationStroke = []
 		this.creationTool = null
 		this.creationMode = 'draw'
@@ -805,14 +844,14 @@ The content children can also be dragged and panned.
 	panPointStart?: vertex
 
 	startPanning(e: ScreenEvent) {
-		let target = this.sensor.eventTarget
+		let target = this.screenSensor.eventTarget
 		// if (e instanceof TouchEvent) {
 		// 	if (e.touches.length == 2) {
 		// 		this.startZooming(e)
 		// 		return
 		// 	}
 		// }
-		this.panPointStart = this.sensor.localEventVertex(e)
+		this.panPointStart = this.screenSensor.localEventVertex(e)
 		for (let mob of this.contentChildren) {
 			mob.dragAnchorStart = vertexCopy(mob.view.frame.anchor)
 			mob.hideShadow()
@@ -832,7 +871,7 @@ The content children can also be dragged and panned.
 			this.startPanning(e)
 			return
 		}
-		let panPoint = this.sensor.localEventVertex(e)
+		let panPoint = this.screenSensor.localEventVertex(e)
 		let dr = vertexSubtract(panPoint, this.panPointStart)
 		for (let mob of this.contentChildren) {
 			if (mob.dragAnchorStart == null) { return }
@@ -852,15 +891,11 @@ The content children can also be dragged and panned.
 		}
 	}
 
-	setPanning(flag: boolean) {
-		if (flag) {
-			this.sensor.setTouchMethodsTo(this.startPanning.bind(this), this.panning.bind(this), this.endPanning.bind(this))
-			this.sensor.setPenMethodsTo(this.startPanning.bind(this), this.panning.bind(this), this.endPanning.bind(this))
-			this.sensor.setMouseMethodsTo(this.startPanning.bind(this), this.panning.bind(this), this.endPanning.bind(this))
+	setPanning(value: boolean) {
+		if (value) {
+			this.screenSensor.setMode('pan')
 		} else {
-			this.sensor.restoreTouchMethods()
-			this.sensor.restorePenMethods()
-			this.sensor.restoreMouseMethods()
+			this.screenSensor.resetMode()
 		}
 	}
 
@@ -968,21 +1003,15 @@ The content children can also be dragged and panned.
 		}
 		this.isShowingLinks = flag
 		if (flag) {
-			//this.disableContent()
-			this.sensor.setTouchMethodsTo(this.startLinking.bind(this), this.linking.bind(this), this.endLinking.bind(this))
-			this.sensor.setPenMethodsTo(this.startLinking.bind(this), this.linking.bind(this), this.endLinking.bind(this))
-			this.sensor.setMouseMethodsTo(this.startLinking.bind(this), this.linking.bind(this), this.endLinking.bind(this))
+			this.screenSensor.setMode('link')		
 		} else {
-			//this.enableContent()
-			this.sensor.restoreTouchMethods()
-			this.sensor.restorePenMethods()
-			this.sensor.restoreMouseMethods()
+			this.screenSensor.resetMode()
 		}
 	}
 
 	startLinking(e: ScreenEvent) {
-		let t = this.sensor.eventTarget
-		var p = this.sensor.localEventVertex(e)
+		let t = this.screenSensor.eventTarget
+		var p = this.screenSensor.localEventVertex(e)
 		let clickedHook = this.hookAtLocation(p)
 		if (clickedHook == null) {
 			// if (this.allowingDrag) {
@@ -990,23 +1019,23 @@ The content children can also be dragged and panned.
 			// 	this.setLinking(false)
 			// 	this.showLinksOfContent()
 			// 	//this.setInternalDragging(true)
-			// 	let t = this.sensor.eventTargetMobject(e)
+			// 	let t = this.screenSensor.eventTargetMobject(e)
 			// 	log(`target: ${t.constructor.name}`)
 			// 	t.startDragging(e)
 			// 	return
 			// }
-			// let l = this.sensor.eventTargetMobjectChain(e).reverse()
+			// let l = this.screenSensor.eventTargetMobjectChain(e).reverse()
 			// for (let mob of l) {
 			// 	if (mob instanceof IOList) {
 			// 		return
 			// 	}
 			// }
 			
-			// let t1 = this.sensor.eventTargetMobject(e)
-			// let t2 = this.sensor.eventTarget
+			// let t1 = this.screenSensor.eventTargetMobject(e)
+			// let t2 = this.screenSensor.eventTarget
 			// log(t1)
 			// log(t2)
-			// if (this.sensor.eventTargetMobject(e) == this) {
+			// if (this.screenSensor.eventTargetMobject(e) == this) {
 			// 	this.startCreating(e)
 			// }
 			let l = this.firstIOListContaining(p)
@@ -1015,11 +1044,11 @@ The content children can also be dragged and panned.
 				return
 			}
 			if (mob === null) {
-				this.sensor.eventTarget = this
+				this.screenSensor.eventTarget = this
 				this.startCreating(e)
 				return
 			}
-			this.sensor.eventTarget = mob
+			this.screenSensor.eventTarget = mob
 			mob.onPointerDown(e)
 			return
 		}
@@ -1095,7 +1124,7 @@ The content children can also be dragged and panned.
 			this.creating(e)
 			return
 		}
-		var p = this.sensor.localEventVertex(e)
+		var p = this.screenSensor.localEventVertex(e)
 		let endHook = this.freeCompatibleHookAtLocation(p)
 		if (endHook !== null) {
 			p = this.locationOfHook(endHook)
@@ -1178,7 +1207,7 @@ The content children can also be dragged and panned.
 			return
 		}
 		this.showAllHooks()
-		let h = this.freeCompatibleHookAtLocation(this.sensor.localEventVertex(e))
+		let h = this.freeCompatibleHookAtLocation(this.screenSensor.localEventVertex(e))
 		if (h === null || h === undefined) {
 			// TODO: remove the possibility of h being undefined
 			//log('aborted link creation or removed existing link')

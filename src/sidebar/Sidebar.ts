@@ -1,5 +1,4 @@
 
-import { ScreenEventHandler } from '../mobjects/screen_events.js'
 import { SIDEBAR_WIDTH } from '../constants.js'
 import { convertStringToArray } from '@bhbr/betray'
 import { getPaper } from '../paper/getPaper.js'
@@ -15,7 +14,8 @@ import { ControlsButton } from '../sidebar/buttons/ControlsButton.js'
 import { EraseButton } from '../sidebar/buttons/EraseButton.js'
 import { log } from '../functions/logging.js'
 import { SidebarView } from './SidebarView.js'
-import { ScreenEvent, isTouchDevice, separateSidebar } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
+import { isTouchDevice, separateSidebar } from '../constants.js'
 
 interface Window { webkit?: any }
 
@@ -36,7 +36,7 @@ export class Sidebar extends Mobject {
 				fillColor: Color.black(),
 				fillOpacity: 1.0,
 				strokeWidth: 0,
-				screenEventHandler: ScreenEventHandler.Parent,
+				eventHandler: 'parent',
 				width: SIDEBAR_WIDTH,
 				height: Math.max(window.screen.width, window.screen.height) + 500
 			}),
@@ -54,8 +54,8 @@ export class Sidebar extends Mobject {
 			],
 			frameWidth: SIDEBAR_WIDTH,
 			frameHeight: Math.max(window.screen.width, window.screen.height) + 500,
-			screenEventHandler: ScreenEventHandler.Self,
-			defaultKeys: '1 2 3 4 5 6 7 8 9 0 q w e r t z u i o p'.split(' ')
+			eventHandler: 'self',
+			defaultKeys: '1 2 3 4 5 6 7 8 9 0 q w e r t y u i o p'.split(' ')
 		}
 	}
 

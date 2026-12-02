@@ -2,7 +2,11 @@
 import { remove, clear } from '@bhbr/betray'
 import { log } from '../functions/logging.js'
 import { copy } from '@bhbr/copycat'
-import { ScreenEventHandler, eventVertex, addPointerDown, addPointerMove, addPointerUp, addPointerOut, ScreenEvent, screenEventType, ScreenEventType } from './screen_events.js'
+//import { addPointerDown, addPointerMove, addPointerUp } from '../events/screen_events/functions.js'
+import { ScreenSensor } from '../events/screen_events/ScreenSensor.js'
+import { screenEventVertex } from '../events/screen_events/functions.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
+import { EventHandler } from '../events/Sensor.js'
 import { vertex, vertexAdd, vertexSubtract, Transform } from '@bhbr/affr2'
 import { BetterObject } from '@bhbr/better-things'
 import { Color } from '../views/Color.js'
@@ -10,7 +14,6 @@ import { Dependency } from './Dependency.js'
 import { Frame } from '../views/Frame.js'
 import { View } from '../views/View.js'
 import { Motor } from './Motor.js'
-import { Sensor } from './Sensor.js'
 import { getPaper } from '../paper/getPaper.js'
 import { UpdateCall, UpdateCalls } from './UpdateCall.js'
 import { Linkable } from '../linkables/Linkable.js'
@@ -53,7 +56,7 @@ export class Mobject extends BetterObject {
 
 			view: new View(),
 			motor: new Motor(),
-			sensor: new Sensor(),
+			screenSensor: new ScreenSensor(),
 			preventDefault: true,
 			divComment: null,
 
@@ -75,16 +78,33 @@ export class Mobject extends BetterObject {
 		this.view.mobject = this
 		this.view.setup()
 		this.motor.mobject = this
-		this.sensor.mobject = this
+		this.screenSensor.mobject = this
+		this.screenSensor.setup()
+		this.setupDraggingMethods()
 
 		// put into sensor setup?
-		addPointerDown(this.view.div, this.sensor.capturedOnPointerDown.bind(this.sensor))
-		addPointerMove(this.view.div, this.sensor.capturedOnPointerMove.bind(this.sensor))
-		addPointerUp(this.view.div, this.sensor.capturedOnPointerUp.bind(this.sensor))
-		addPointerOut(this.view.div, this.sensor.capturedOnPointerOut.bind(this.sensor))
-
+		// addPointerDown(this.view.div, this.screenSensor.capturedOnPointerDown.bind(this.screenSensor))
+		// addPointerMove(this.view.div, this.screenSensor.capturedOnPointerMove.bind(this.screenSensor))
+		// addPointerUp(this.view.div, this.screenSensor.capturedOnPointerUp.bind(this.screenSensor))
+		
 	}
 
+	setupDraggingMethods() {
+		this.screenSensor.eventMethods['drag'] = {
+			onPointerDown: this.startDragging.bind(this),
+			onPointerMove: this.dragging.bind(this),
+			onPointerUp: this.endDragging.bind(this),
+			onTouchDown: this.startDragging.bind(this),
+			onTouchMove: this.dragging.bind(this),
+			onTouchUp: this.endDragging.bind(this),
+			onPenDown: this.startDragging.bind(this),
+			onPenMove: this.dragging.bind(this),
+			onPenUp: this.endDragging.bind(this),
+			onMouseDown: this.startDragging.bind(this),
+			onMouseMove: this.dragging.bind(this),
+			onMouseUp: this.endDragging.bind(this)
+		}
+	}
 
 
 	//////////////////////////////////////////////////////////
@@ -415,8 +435,8 @@ export class Mobject extends BetterObject {
 
 		// TODO: move to CindyCanvas
 		if (this.view != null) {
-			this.view.div.setAttribute('screen-event-handler', ScreenEventHandler[this.sensor.screenEventHandler])
-			if (this.sensor.screenEventHandler == ScreenEventHandler.Below) {
+			this.view.div.setAttribute('screen-event-handler', this.eventHandler)
+			if (this.eventHandler == 'below') {
 				this.view.div.style['pointer-events'] = 'none'
 			} else {
 				this.view.div.style['pointer-events'] = 'auto'
@@ -481,12 +501,12 @@ export class Mobject extends BetterObject {
 	//                                                      //
 	//////////////////////////////////////////////////////////
 
-	sensor: Sensor
+	screenSensor: ScreenSensor
 	preventDefault: boolean
 	dragAnchorStart?: vertex
 
-	disable() { this.sensor.disable() }
-	enable() { this.sensor.enable() }
+	disable() { this.screenSensor.disable() }
+	enable() { this.screenSensor.enable() }
 
 	disableSubmobs() {
 		for (let submob of this.submobs) {
@@ -502,8 +522,8 @@ export class Mobject extends BetterObject {
 		}
 	}
 
-	get screenEventHandler(): ScreenEventHandler { return this.sensor.screenEventHandler }
-	set screenEventHandler(newValue: ScreenEventHandler) { this.sensor.screenEventHandler = newValue }
+	get eventHandler(): EventHandler { return this.screenSensor.eventHandler }
+	set eventHandler(newValue: EventHandler) { this.screenSensor.eventHandler = newValue }
 
 
 	/*
@@ -548,20 +568,16 @@ export class Mobject extends BetterObject {
 	setDragging(flag: boolean) {
 		if (flag) {
 			if (this.draggingEnabled) { return }
-			this.sensor.setTouchMethodsTo(this.startDragging.bind(this), this.dragging.bind(this), this.endDragging.bind(this))
-			this.sensor.setPenMethodsTo(this.startDragging.bind(this), this.dragging.bind(this), this.endDragging.bind(this))
-			this.sensor.setMouseMethodsTo(this.startDragging.bind(this), this.dragging.bind(this), this.endDragging.bind(this))
+			this.screenSensor.setMode('drag')
 		} else {
 			if (!this.draggingEnabled) { return }
-			this.sensor.restoreTouchMethods()
-			this.sensor.restorePenMethods()
-			this.sensor.restoreMouseMethods()
+			this.screenSensor.resetMode()
 		}
 		this.draggingEnabled = flag
 	}
 
 	startDragging(e: ScreenEvent) {
-		this.dragAnchorStart = vertexSubtract(this.view.frame.anchor, eventVertex(e))
+		this.dragAnchorStart = vertexSubtract(this.view.frame.anchor, screenEventVertex(e))
 		this.hideShadow()
 		this.parent.update()
 	}
@@ -569,7 +585,7 @@ export class Mobject extends BetterObject {
 	dragging(e: ScreenEvent) {
 		if (this.dragAnchorStart == null) { return }
 		this.update({
-			anchor: vertexAdd(eventVertex(e), this.dragAnchorStart)
+			anchor: vertexAdd(screenEventVertex(e), this.dragAnchorStart)
 		})
 		this.redraw() // fixes dragging bug
 	}

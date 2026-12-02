@@ -6,7 +6,8 @@ export class LinkButton extends ToggleButton {
 
 	defaults(): object {
 		return {
-			messageKey: 'link'
+			messageKey: 'link',
+			iconLocation: '../../minter/assets'
 		}
 	}
 

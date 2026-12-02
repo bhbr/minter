@@ -1,7 +1,8 @@
 
 import { log } from '../functions/logging.js'
 import { remove, convertStringToArray } from '@bhbr/betray'
-import { ScreenEvent, ScreenEventDevice, separateSidebar, ScreenEventHandler, isTouchDevice } from '../mobjects/screen_events.js'
+import { ScreenEvent, ScreenEventPointer } from '../events/screen_events/types.js'
+import { separateSidebar, isTouchDevice } from '../constants.js'
 import { vertex, vertexOrigin } from '@bhbr/affr2'
 import { Board } from '../boards/Board.js'
 import { Color } from '../views/Color.js'
@@ -25,7 +26,7 @@ export class Paper extends Board {
 			view: new PaperView(),
 			expandedPadding: 0,
 			expanded: true,
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			expandedMobject: this,
 			pressedKeys: [],
 			activeKeyboard: true,
@@ -174,9 +175,9 @@ export class Paper extends Board {
 		if(!availableKeys.includes(e.key)) { return }
 		this.pressedKeys.push(e.key)
 		if (e.key == 'Shift') {
-			(window as any).emulatedDevice = ScreenEventDevice.Pen
+			(window as any).emulatedPointer = 'pen'
 		} else if (e.key == 'Alt') {
-			(window as any).emulatedDevice = ScreenEventDevice.Finger
+			(window as any).emulatedPointer = 'finger'
 		} else {
 			this.messageSidebar({'buttonDown': e.key})
 		}
@@ -188,7 +189,7 @@ export class Paper extends Board {
 		e.stopPropagation()
 		remove(this.pressedKeys, e.key)
 		if (e.key == 'Shift' || e.key == 'Alt') {
-			(window as any).emulatedDevice = ScreenEventDevice.Mouse
+			(window as any).emulatedPointer = 'mouse'
 		} else {
 			this.messageSidebar({ 'buttonUp': e.key })
 		}

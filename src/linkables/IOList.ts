@@ -10,7 +10,7 @@ import { IO_LIST_WIDTH, HOOK_INSET_X, HOOK_INSET_Y, HOOK_LABEL_INSET, HOOK_VERTI
 import { log } from '../functions/logging.js'
 import { clear, remove } from '@bhbr/betray'
 import { IOProperty } from './Linkable.js'
-import { ScreenEvent, ScreenEventHandler } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 
 export class IOList extends RoundedRectangle {
 /*
@@ -37,7 +37,7 @@ It is displayed on top of or below the mobject when the 'link' toggle button is 
 			strokeColor: Color.gray(0.4),
 			strokeWidth: 0.75,
 			editable: false,
-			screenEventHandler: ScreenEventHandler.Self
+			eventHandler: 'self'
 		}
 	}
 
@@ -210,7 +210,7 @@ It is displayed on top of or below the mobject when the 'link' toggle button is 
 
 	onPointerDown(e: ScreenEvent) {
 		
-		let t = this.sensor.eventTargetMobject(e)
+		let t = this.screenSensor.eventTargetMobject(e)
 		this.mobject.board.startLinking(e)
 	}
 

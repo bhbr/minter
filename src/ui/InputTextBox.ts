@@ -6,7 +6,8 @@ import { Linkable } from '../linkables/Linkable.js'
 import { log  } from '../functions/logging.js'
 import { getPaper } from '../paper/getPaper.js'
 import { getSidebar } from '../sidebar/getSidebar.js'
-import { ScreenEvent, ScreenEventHandler, isTouchDevice } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
+import { isTouchDevice } from '../constants.js'
 import { SidebarButton } from '../sidebar/buttons/SidebarButton.js'
 import { Mobject } from '../mobjects/Mobject.js'
 
@@ -25,7 +26,7 @@ export class InputTextBox extends Mobject {
 			frameWidth: 80,
 			frameHeight: 40,
 			strokeWidth: 0.0,
-			screenEventHandler: ScreenEventHandler.Self
+			eventHandler: 'self'
 		}
 	}
 

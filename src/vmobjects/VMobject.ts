@@ -3,7 +3,7 @@ import { Mobject } from '../mobjects/Mobject.js'
 import { MGroup } from '../mobjects/MGroup.js'
 import { Color } from '../views/Color.js'
 import { vertex, vertexArray, vertexArrayImageUnder } from '@bhbr/affr2'
-import { addPointerDown, addPointerMove, addPointerUp, removePointerDown, removePointerMove, removePointerUp } from '../mobjects/screen_events.js'
+import { addPointerDown, addPointerMove, addPointerUp, removePointerDown, removePointerMove, removePointerUp } from '../events/screen_events/functions.js'
 import { VView } from './VView.js'
 import { Frame } from '../views/Frame.js'
 import { Transform } from '@bhbr/affr2'
@@ -66,12 +66,12 @@ TODO: support mutiple paths e. g. for shapes with holes
 		// screen events are detected on the path
 		// so the active area is clipped to its shape
 		// move to sensor setup?
-		removePointerDown(this.view.div, this.sensor.capturedOnPointerDown.bind(this.sensor))
-		removePointerMove(this.view.div, this.sensor.capturedOnPointerMove.bind(this.sensor))
-		removePointerUp(this.view.div, this.sensor.capturedOnPointerUp.bind(this.sensor))
-		addPointerDown(this.view.path, this.sensor.capturedOnPointerDown.bind(this.sensor))
-		addPointerMove(this.view.path, this.sensor.capturedOnPointerMove.bind(this.sensor))
-		addPointerUp(this.view.path, this.sensor.capturedOnPointerUp.bind(this.sensor))
+		removePointerDown(this.view.div, this.screenSensor.capturedOnPointerDown.bind(this.screenSensor))
+		removePointerMove(this.view.div, this.screenSensor.capturedOnPointerMove.bind(this.screenSensor))
+		removePointerUp(this.view.div, this.screenSensor.capturedOnPointerUp.bind(this.screenSensor))
+		addPointerDown(this.view.path, this.screenSensor.capturedOnPointerDown.bind(this.screenSensor))
+		addPointerMove(this.view.path, this.screenSensor.capturedOnPointerMove.bind(this.screenSensor))
+		addPointerUp(this.view.path, this.screenSensor.capturedOnPointerUp.bind(this.screenSensor))
 	}
 
 

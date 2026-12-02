@@ -4,7 +4,7 @@ import { InputTextBox } from '../ui/InputTextBox.js'
 import { LinkHook } from './LinkHook.js'
 import { MGroup } from '../mobjects/MGroup.js'
 import { HOOK_HORIZONTAL_SPACING, IO_LIST_WIDTH } from './constants.js'
-import { ScreenEvent, ScreenEventHandler } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 import { getPaper } from '../paper/getPaper.js'
 import { getSidebar } from '../sidebar/getSidebar.js'
 import { IOList } from './IOList.js'
@@ -62,7 +62,7 @@ export class LinkOutlet extends MGroup {
 		this.add(this.label)
 		if (this.editable) {
 			this.label.update({
-				screenEventHandler: ScreenEventHandler.Self
+				eventHandler: 'self'
 			})
 			this.label.onTap = function(e: ScreenEvent) {
 				this.editLabel()

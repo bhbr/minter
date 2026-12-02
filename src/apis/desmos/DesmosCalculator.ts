@@ -3,7 +3,7 @@ import { Linkable } from '../../linkables/Linkable.js'
 import { getPaper } from '../../paper/getPaper.js'
 import { View } from '../../views/View.js'
 import { Mobject } from '../../mobjects/Mobject.js'
-import { ScreenEvent, ScreenEventHandler } from '../../mobjects/screen_events.js'
+import { ScreenEvent } from '../../events/screen_events/types.js'
 import { Rectangle } from '../../shapes/Rectangle.js'
 import { log } from '../../functions/logging.js'
 import { BetterObject } from '@bhbr/better-things'
@@ -32,7 +32,7 @@ export class DesmosCalculator extends Linkable {
 				frameWidth: 800,
 				frameHeight: 500
 			}),
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			calculator: null,
 			options: {},
 			clippingCanvas: new Mobject(),
@@ -59,7 +59,7 @@ export class DesmosCalculator extends Linkable {
 
 	setupCanvases() {
 		this.innerCanvas.update({
-			screenEventHandler: ScreenEventHandler.Auto
+			eventHandler: 'auto'
 		})
 		this.clippingCanvas.add(this.innerCanvas)
 		this.add(this.clippingCanvas)
@@ -74,7 +74,7 @@ export class DesmosCalculator extends Linkable {
 	setupOuterFrame() {
 		this.add(this.outerFrame)
 		this.outerFrame.update({
-			screenEventHandler: ScreenEventHandler.Below
+			eventHandler: 'below'
 		})
 		this.outerFrame.view.div.id = 'outerFrame'
 	}
@@ -144,11 +144,11 @@ export class DesmosCalculator extends Linkable {
 		super.setDragging(flag)
 		if (flag) {
 			this.outerFrame.update({
-				screenEventHandler: ScreenEventHandler.Parent
+				eventHandler: 'parent'
 			})
 		} else {
 			this.outerFrame.update({
-				screenEventHandler: ScreenEventHandler.Below
+				eventHandler: 'below'
 			})
 		}
 	}

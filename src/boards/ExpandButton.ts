@@ -1,7 +1,7 @@
 
 import { Board } from './Board.js'
 import { TextLabel } from '../ui/TextLabel.js'
-import { ScreenEvent, ScreenEventHandler } from '../mobjects/screen_events.js'
+import { ScreenEvent } from '../events/screen_events/types.js'
 import { Transform, vertex, vertexOrigin, vertexSubtract } from '@bhbr/affr2'
 import { Color } from '../views/Color.js'
 import { Circle } from '../shapes/Circle.js'
@@ -14,7 +14,7 @@ export class ExpandButton extends Circle {
 		return {
 			transform: Transform.identity(),
 			midpoint: [15, 15],
-			screenEventHandler: ScreenEventHandler.Self,
+			eventHandler: 'self',
 			radius: 12,
 			backgroundColor: Color.clear(),
 			fillColor: Color.gray(0.25),
